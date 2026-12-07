@@ -9,38 +9,8 @@ Proyecto final implementado con arquitectura de microservicios en **Java 17 + Sp
 
 ## 1. Arquitectura del Sistema
 
-```
-                   +-----------------------+
-                   |   GitHub Repo / Git   |
-                   +-----------+-----------+
-                               | Webhook / Poll
-                               v
-                   +-----------------------+
-                   |    Jenkins (Local)    |
-                   |  Build -> Test ->     |
-                   |  Trivy Scan -> Deploy |
-                   +-----------+-----------+
-                               |
-                               v
-+-------------------------------------------------------------+
-|                 Infraestructura Docker Local                |
-|                                                             |
-|  [Nginx LB :8090] ---> [API Gateway :8080]                  |
-|                               |                             |
-|              +----------------+----------------+            |
-|              v                                 v            |
-|    [Order Service #1]                [Order Service #2]     |
-|              |                                 |            |
-|              +-----> [Eureka Server :8761] <---+            |
-|              +-----> [Config Server :8888] <---+            |
-|                                                             |
-|  Observabilidad & Seguridad:                                |
-|  - Métricas: Actuator -> Prometheus (:9090) -> Grafana(:3000)|
-|  - Logs: Logback JSON -> Filebeat -> Logstash -> ES -> Kibana(:5601)|
-|  - Trazas: Micrometer OTel -> OTel Collector (:4318)        |
-|  - Host/Contenedores: Node Exporter + cAdvisor              |
-+-------------------------------------------------------------+
-```
+![Arquitectura](arquitectura.png)
+
 
 ---
 
