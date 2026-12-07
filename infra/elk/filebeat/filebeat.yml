@@ -4,10 +4,15 @@ filebeat.inputs:
     enabled: true
     paths:
       - /var/log/app/*.json
+    # evita re-ingestar archivos rotados (order-service.2026-12-07.json)
+    exclude_files: ['\.\d{4}-\d{2}-\d{2}\.json$']
     parsers:
       - ndjson:
           keys_under_root: true
+          overwrite_keys: true
           add_error_key: true
 
 output.logstash:
   hosts: ["logstash:5044"]
+
+logging.level: info

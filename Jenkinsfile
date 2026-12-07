@@ -87,6 +87,7 @@ pipeline {
                     chmod +x scripts/*.sh
                     ./scripts/load-secrets.sh
                     docker compose -f ${COMPOSE_CORE} up -d --remove-orphans
+                    docker compose -f ${COMPOSE_OBS} up -d
                 '''
             }
         }

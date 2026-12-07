@@ -11,9 +11,9 @@
     </appender>
 
     <appender name="FILE_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>/var/log/app/${appName}.json</file>
+        <file>/var/log/app/${appName}-${HOSTNAME}.json</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>/var/log/app/${appName}.%d{yyyy-MM-dd}.json</fileNamePattern>
+            <fileNamePattern>/var/log/app/${appName}-${HOSTNAME}.%d{yyyy-MM-dd}.json.bak</fileNamePattern>
             <maxHistory>3</maxHistory>
         </rollingPolicy>
         <encoder class="net.logstash.logback.encoder.LogstashEncoder">

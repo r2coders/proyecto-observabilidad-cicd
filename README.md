@@ -90,15 +90,3 @@ chmod +x scripts/*.sh
 
 ---
 
-## 5. Pruebas de Caos, Alertas y Evidencias para el Docente
-
-Ejecute el script automatizado de pruebas en producción:
-```bash
-./scripts/smoke-test.sh
-./scripts/simulate-chaos.sh
-```
-Esto demostrará en vivo:
-1. Distribución de peticiones entre las 2 réplicas de `order-service` (observe el campo `instance` en el JSON de respuesta).
-2. Generación de logs estructurados JSON con `traceId` y `spanId` visibles en **Kibana**.
-3. Disparo de alertas en **Prometheus** (`ErroresSimuladosDetectados`, `AltaLatenciaOrdenes`) y visualización en **Grafana**.
-4. Auto-recuperación automática del contenedor tras ejecutar `/api/orders/simulate-crash`.

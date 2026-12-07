@@ -2,6 +2,7 @@ version: "3.8"
 
 networks:
   obs-net:
+    name: obs-net
     driver: bridge
 
 services:
@@ -97,3 +98,4 @@ services:
 
 volumes:
   app-logs:
+    name: app-logs

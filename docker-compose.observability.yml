@@ -3,7 +3,7 @@ version: "3.8"
 networks:
   obs-net:
     external: true
-    name: proyecto-observabilidad-cicd_obs-net
+    name: obs-net
 
 services:
   prometheus:
@@ -109,6 +109,11 @@ services:
       - discovery.type=single-node
       - xpack.security.enabled=false
       - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - bootstrap.memory_lock=false
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     volumes:
       - es-data:/usr/share/elasticsearch/data
     ports:
@@ -118,7 +123,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 900M
+          memory: 1G
     healthcheck:
       test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
       interval: 20s
@@ -133,7 +138,7 @@ services:
       elasticsearch:
         condition: service_healthy
     environment:
-      - LS_JAVA_OPTS=-Xms256m -Xmx256m
+      - LS_JAVA_OPTS=-Xms384m -Xmx384m
     volumes:
       - ./infra/elk/logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
     networks:
@@ -141,20 +146,19 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 768M
 
   filebeat:
     image: docker.elastic.co/beats/filebeat:8.15.3
     container_name: filebeat
     user: root
     restart: unless-stopped
+    command: ["filebeat", "-e", "--strict.perms=false"]
     depends_on:
       - logstash
     volumes:
       - ./infra/elk/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
-      - proyecto-observabilidad-cicd_app-logs:/var/log/app:ro
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - app-logs:/var/log/app:ro
     networks:
       - obs-net
     deploy:
@@ -171,7 +175,7 @@ services:
         condition: service_healthy
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - NODE_OPTIONS=--max-old-space-size=384
+      - NODE_OPTIONS=--max-old-space-size=512
     ports:
       - "5601:5601"
     networks:
@@ -179,11 +183,12 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 1G
 
 volumes:
   prom-data:
   grafana-data:
   es-data:
-  proyecto-observabilidad-cicd_app-logs:
+  app-logs:
     external: true
+    name: app-logs
