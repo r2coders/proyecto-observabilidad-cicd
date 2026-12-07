@@ -29,14 +29,7 @@ pipeline {
         stage('2. Deteccion de Secretos Expuestos (DevSecOps)') {
             steps {
                 echo "=== Verificando que no existan secretos planos en el codigo ==="
-                sh '''
-                    if grep -rnE "(password|secret|token|api_key)\s*[:=]\s*['\"][A-Za-z0-9_\-]{12,}['\"]" --exclude-dir=.git --exclude="*.enc.env" .; then
-                        echo "ERROR DE SEGURIDAD: Se detectaron posibles credenciales hardcodeadas."
-                        exit 1
-                    else
-                        echo "OK: No se detectaron secretos expuestos en el repositorio."
-                    fi
-                '''
+                sh 'chmod +x scripts/*.sh && ./scripts/detect-secrets.sh'
             }
         }
 
