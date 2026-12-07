@@ -26,7 +26,7 @@ groups:
           severity: warning
         annotations:
           summary: "Uso de RAM superior al 85% en el servidor"
-          description: "El consumo de memoria RAM actual es {{ printf "%.1f" $value }}%."
+          description: 'El consumo de memoria RAM actual es {{ printf "%.1f" $value }}%.'
 
       - alert: AltaLatenciaOrdenes
         expr: rate(app_order_processing_seconds_sum[2m]) / rate(app_order_processing_seconds_count[2m]) > 0.5

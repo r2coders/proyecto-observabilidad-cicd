@@ -3,6 +3,9 @@
 Proyecto final implementado con arquitectura de microservicios en **Java 17 + Spring Boot 3.3**, descubrimiento con **Netflix Eureka**, configuración centralizada con **Spring Cloud Config**, pipeline CI/CD local con **Jenkins**, seguridad **DevSecOps** con **Trivy + gestión de secretos**, balanceo de carga con **Nginx** y observabilidad completa mediante **Prometheus, Grafana, OpenTelemetry y ELK Stack**.
 
 ---
+## 0. Demo
+![Demostración de la instalación](demo1.png)
+![Ejecución de Jenkins](demo2.png)
 
 ## 1. Arquitectura del Sistema
 
@@ -69,7 +72,7 @@ chmod +x scripts/*.sh
 ```
 
 ### Paso 3: Configurar el Pipeline en Jenkins
-1. Ingrese a Jenkins (`http://<IP-SERVIDOR>:8080` o puerto asignado a Jenkins).
+1. Ingrese a Jenkins (`http://<IP-SERVIDOR>:8085` o puerto asignado a Jenkins).
 2. Cree un nuevo ítem tipo **Pipeline** llamado `proyecto-observabilidad-cicd`.
 3. En la sección **Pipeline**, seleccione *Pipeline script from SCM* -> **Git**, coloque la URL de su repositorio público de GitHub y rama `main` (o `master`), con Script Path `Jenkinsfile`.
 4. Ejecute **Construir ahora (Build Now)** y verifique cada etapa (Checkout, Detección de Secretos, Maven, Trivy FS, Docker Build, Trivy Security Gate, Despliegue y Smoke Test).
@@ -90,3 +93,15 @@ chmod +x scripts/*.sh
 
 ---
 
+## 5. Pruebas de Caos, Alertas y Evidencias
+
+Ejecute el script automatizado de pruebas en producción:
+```bash
+./scripts/smoke-test.sh
+./scripts/simulate-chaos.sh
+```
+Esto demostrará en vivo:
+1. Distribución de peticiones entre las 2 réplicas de `order-service` (observe el campo `instance` en el JSON de respuesta).
+2. Generación de logs estructurados JSON con `traceId` y `spanId` visibles en **Kibana**.
+3. Disparo de alertas en **Prometheus** (`ErroresSimuladosDetectados`, `AltaLatenciaOrdenes`) y visualización en **Grafana**.
+4. Auto-recuperación automática del contenedor tras ejecutar `/api/orders/simulate-crash`.
