@@ -1,0 +1,99 @@
+version: "3.8"
+
+networks:
+  obs-net:
+    driver: bridge
+
+services:
+  config-server:
+    image: local-obs/config-server:latest
+    container_name: config-server
+    restart: unless-stopped
+    networks:
+      - obs-net
+    ports:
+      - "8888:8888"
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8888/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  eureka-server:
+    image: local-obs/eureka-server:latest
+    container_name: eureka-server
+    restart: unless-stopped
+    depends_on:
+      config-server:
+        condition: service_healthy
+    networks:
+      - obs-net
+    ports:
+      - "8761:8761"
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8761/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  order-service:
+    image: local-obs/order-service:latest
+    restart: unless-stopped
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    env_file:
+      - .secrets.runtime.env
+    volumes:
+      - app-logs:/var/log/app
+    networks:
+      - obs-net
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 384M
+
+  api-gateway:
+    image: local-obs/api-gateway:latest
+    container_name: api-gateway
+    restart: unless-stopped
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - obs-net
+    ports:
+      - "8080:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  nginx-lb:
+    image: nginx:1.27-alpine
+    container_name: nginx-lb
+    restart: unless-stopped
+    depends_on:
+      - api-gateway
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8090:80"
+    networks:
+      - obs-net
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+
+volumes:
+  app-logs:

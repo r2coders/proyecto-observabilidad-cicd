@@ -1,0 +1,38 @@
+groups:
+  - name: observabilidad_produccion_alerts
+    rules:
+      - alert: MicroservicioCaido
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instancia caída: {{ $labels.instance }}"
+          description: "El target {{ $labels.job }} ({{ $labels.instance }}) dejó de responder por más de 30 segundos."
+
+      - alert: ErroresSimuladosDetectados
+        expr: increase(app_simulated_errors_total[2m]) > 0
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Errores HTTP 500 detectados en Order Service"
+          description: "Se han registrado errores críticos en el microservicio de órdenes."
+
+      - alert: AltaMemoriaHost
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Uso de RAM superior al 85% en el servidor"
+          description: "El consumo de memoria RAM actual es {{ printf "%.1f" $value }}%."
+
+      - alert: AltaLatenciaOrdenes
+        expr: rate(app_order_processing_seconds_sum[2m]) / rate(app_order_processing_seconds_count[2m]) > 0.5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia elevada en procesamiento de órdenes"
+          description: "El tiempo promedio supera los 500ms."

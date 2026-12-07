@@ -1,0 +1,7 @@
+app:
+  environment: local-production
+  feature-flag:
+    detailed-audit: true
+    max-items-per-order: 50
+  security:
+    api-key-header: X-Internal-Api-Key

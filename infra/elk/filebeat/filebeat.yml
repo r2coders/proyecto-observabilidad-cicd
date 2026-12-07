@@ -1,0 +1,13 @@
+filebeat.inputs:
+  - type: filestream
+    id: spring-boot-json-logs
+    enabled: true
+    paths:
+      - /var/log/app/*.json
+    parsers:
+      - ndjson:
+          keys_under_root: true
+          add_error_key: true
+
+output.logstash:
+  hosts: ["logstash:5044"]

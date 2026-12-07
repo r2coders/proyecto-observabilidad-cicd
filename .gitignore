@@ -1,0 +1,7 @@
+target/
+*.jar
+.secrets.runtime.env
+.idea/
+*.iml
+.DS_Store
+scripts/

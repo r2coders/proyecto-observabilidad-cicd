@@ -1,0 +1,52 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "title": "Observabilidad Microservicios & Host Local",
+  "uid": "obs-local-2026",
+  "version": 1,
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Estado de Servicios (UP = 1)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "expr": "up", "legendFormat": "{{job}} - {{instance}}" }]
+    },
+    {
+      "id": 2,
+      "title": "Órdenes Creadas (Total)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "targets": [{ "expr": "sum(app_orders_created_total)", "legendFormat": "Órdenes" }]
+    },
+    {
+      "id": 3,
+      "title": "Errores Simulados (Total)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "targets": [{ "expr": "sum(app_simulated_errors_total)", "legendFormat": "Errores" }]
+    },
+    {
+      "id": 4,
+      "title": "Uso de Memoria RAM del Servidor (%)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [{
+        "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+        "legendFormat": "RAM Utilizada %"
+      }]
+    },
+    {
+      "id": 5,
+      "title": "Memoria JVM Heap Usada por Microservicio (MB)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "targets": [{
+        "expr": "sum(jvm_memory_used_bytes{area="heap"}) by (application) / 1024 / 1024",
+        "legendFormat": "{{application}}"
+      }]
+    }
+  ]
+}
